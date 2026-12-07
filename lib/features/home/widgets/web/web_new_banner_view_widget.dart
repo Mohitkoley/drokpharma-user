@@ -30,21 +30,27 @@ class WebNewBannerViewWidget extends StatelessWidget {
       List<String?>? bannerList = isFeatured ? bannerController.featuredBannerList : bannerController.bannerImageList;
       List<dynamic>? bannerDataList = isFeatured ? bannerController.featuredBannerDataList : bannerController.bannerDataList;
 
+        final bool reduceMotion = MediaQuery.of(context).disableAnimations;
+        final double responsiveHeight = bannerHeight.clamp(280.0, 420.0);
         return (bannerList != null && bannerList.isEmpty) ? const SizedBox() : Container(
-          width: MediaQuery.of(context).size.width,
-          height: GetPlatform.isDesktop ? bannerHeight : MediaQuery.of(context).size.width * 0.45,
-          padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, bottom: Dimensions.paddingSizeSmall),
+          width: MediaQuery.sizeOf(context).width,
+          height: GetPlatform.isDesktop ? responsiveHeight : (MediaQuery.sizeOf(context).width * 0.38).clamp(148.0, 226.0),
+          padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
           child: bannerList != null ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
                 child: CarouselSlider.builder(
                   options: CarouselOptions(
-                    autoPlay: true,
-                    enlargeCenterPage: true,
+                    autoPlay: bannerList.length > 1 && !reduceMotion,
+                    enableInfiniteScroll: bannerList.length > 1,
+                    enlargeCenterPage: false,
                     disableCenter: true,
-                    viewportFraction: 1,
-                    autoPlayInterval: const Duration(seconds: 7),
+                    viewportFraction: 0.985,
+                    autoPlayInterval: const Duration(seconds: 5),
+                    autoPlayAnimationDuration: const Duration(milliseconds: 700),
+                    autoPlayCurve: Curves.easeInOutCubic,
+                    pauseAutoPlayOnTouch: true,
                     onPageChanged: (index, reason) {
                       bannerController.setCurrentIndex(index, true);
                     },
@@ -88,11 +94,12 @@ class WebNewBannerViewWidget extends StatelessWidget {
                           return Container(
                             decoration: BoxDecoration(
                               color: Theme.of(context).cardColor,
-                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                              boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: Theme.of(context).dividerColor.withValues(alpha: 0.12)),
+                              boxShadow: [BoxShadow(color: Theme.of(context).shadowColor.withValues(alpha: 0.08), blurRadius: 22, offset: const Offset(0, 8))],
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                              borderRadius: BorderRadius.circular(20),
                               child: GetBuilder<SplashController>(builder: (splashController) {
                                 return CustomImage(
                                   isHovered: hovered,
@@ -112,21 +119,20 @@ class WebNewBannerViewWidget extends StatelessWidget {
               const SizedBox(height: Dimensions.paddingSizeExtraSmall),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: bannerController.bannerImageList!.map((bnr) {
-                  int index = bannerController.bannerImageList!.indexOf(bnr);
-                  int totalBanner = bannerController.bannerImageList!.length;
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: index == bannerController.currentIndex ? Container(
-                      decoration: BoxDecoration(color: Theme.of(context).primaryColor, borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                      child: Text('${(index) + 1}/$totalBanner', style: robotoRegular.copyWith(color: Theme.of(context).cardColor, fontSize: 12)),
-                    ) : Container(
-                      height: 5, width: 6,
-                      decoration: BoxDecoration(color: Theme.of(context).primaryColor.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
+                children: List.generate(bannerList.length, (index) {
+                  final bool active = index == bannerController.currentIndex;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOut,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    width: active ? 24 : 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: active ? Theme.of(context).primaryColor : Theme.of(context).primaryColor.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                   );
-                }).toList(),
+                }),
               ),
             ],
           ) : Shimmer(
