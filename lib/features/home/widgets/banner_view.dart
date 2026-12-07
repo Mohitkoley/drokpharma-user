@@ -31,7 +31,7 @@ class BannerView extends StatelessWidget {
       List<dynamic>? bannerDataList = isFeatured ? bannerController.featuredBannerDataList : bannerController.bannerDataList;
 
       final Size screen = MediaQuery.sizeOf(context);
-      final double bannerHeight = (screen.width * 0.38).clamp(148.0, 226.0);
+      final double bannerHeight = (screen.width * 0.38).clamp(148.0, 226.0).toDouble();
       final bool reduceMotion = MediaQuery.of(context).disableAnimations;
       return (bannerList != null && bannerList.isEmpty) ? const SizedBox() : Container(
         width: screen.width,
