@@ -30,22 +30,28 @@ class BannerView extends StatelessWidget {
       List<String?>? bannerList = isFeatured ? bannerController.featuredBannerList : bannerController.bannerImageList;
       List<dynamic>? bannerDataList = isFeatured ? bannerController.featuredBannerDataList : bannerController.bannerDataList;
 
+      final Size screen = MediaQuery.sizeOf(context);
+      final double bannerHeight = (screen.width * 0.38).clamp(148.0, 226.0).toDouble();
+      final bool reduceMotion = MediaQuery.of(context).disableAnimations;
       return (bannerList != null && bannerList.isEmpty) ? const SizedBox() : Container(
-        width: MediaQuery.of(context).size.width,
-        height: GetPlatform.isDesktop ? 500 : MediaQuery.of(context).size.width * 0.45,
-        padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
+        width: screen.width,
+        height: bannerHeight,
+        padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
         child: bannerList != null ? Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               child: CarouselSlider.builder(
                 options: CarouselOptions(
-                  autoPlay: bannerList.length > 1,
+                  autoPlay: bannerList.length > 1 && !reduceMotion,
                   enableInfiniteScroll: bannerList.length > 1,
-                  enlargeCenterPage: true,
+                  enlargeCenterPage: false,
                   disableCenter: true,
-                  viewportFraction: 1,
-                  autoPlayInterval: const Duration(seconds: 7),
+                  viewportFraction: 0.96,
+                  autoPlayInterval: const Duration(seconds: 5),
+                  autoPlayAnimationDuration: const Duration(milliseconds: 650),
+                  autoPlayCurve: Curves.easeInOutCubic,
+                  pauseAutoPlayOnTouch: true,
                   onPageChanged: (index, reason) {
                     bannerController.setCurrentIndex(index, true);
                   },
@@ -91,12 +97,13 @@ class BannerView extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         color: Theme.of(context).cardColor,
-                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        boxShadow: [BoxShadow(offset : Offset(0, 2), color: Theme.of(context).disabledColor.withValues(alpha: 0.2), blurRadius: 8, spreadRadius: 2),],
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: Theme.of(context).dividerColor.withValues(alpha: 0.12)),
+                        boxShadow: [BoxShadow(offset: const Offset(0, 5), color: Theme.of(context).shadowColor.withValues(alpha: 0.08), blurRadius: 16)],
                       ),
-                      margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                        borderRadius: BorderRadius.circular(18),
                         child: GetBuilder<SplashController>(builder: (splashController) {
                           return CustomImage(
                             image: '${bannerList[index]}',
@@ -110,19 +117,25 @@ class BannerView extends StatelessWidget {
               ),
             ),
 
-            if(bannerList.length > 1) ... [
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
+            if(bannerList.length > 1) ...[
+              const SizedBox(height: 7),
               Center(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).disabledColor.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 1),
-                  child: Text('${(bannerController.currentIndex) + 1}/${bannerList.length}',
-                      style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: 12),
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(bannerList.length, (index) {
+                    final bool active = index == bannerController.currentIndex;
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOut,
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: active ? 20 : 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: active ? Theme.of(context).primaryColor : Theme.of(context).primaryColor.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    );
+                  }),
                 ),
               ),
             ],
