@@ -31,10 +31,10 @@ class WebNewBannerViewWidget extends StatelessWidget {
       List<dynamic>? bannerDataList = isFeatured ? bannerController.featuredBannerDataList : bannerController.bannerDataList;
 
         final bool reduceMotion = MediaQuery.of(context).disableAnimations;
-        final double responsiveHeight = bannerHeight.clamp(280.0, 420.0);
+        final double responsiveHeight = bannerHeight.clamp(280.0, 420.0).toDouble();
         return (bannerList != null && bannerList.isEmpty) ? const SizedBox() : Container(
           width: MediaQuery.sizeOf(context).width,
-          height: GetPlatform.isDesktop ? responsiveHeight : (MediaQuery.sizeOf(context).width * 0.38).clamp(148.0, 226.0),
+          height: GetPlatform.isDesktop ? responsiveHeight : (MediaQuery.sizeOf(context).width * 0.38).clamp(148.0, 226.0).toDouble(),
           padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
           child: bannerList != null ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
